@@ -19,7 +19,7 @@ svg{width:100%;height:auto}svg text{font-family:inherit}
 .small{font-size:8pt}
 .qrbig{text-align:center;display:flex;flex-direction:column;align-items:center;gap:1mm}.qrbig b{font-size:14pt;font-weight:600}.qrbig img{width:44mm;height:44mm;image-rendering:pixelated;border:2px solid #000;padding:1.5mm}.qrbig span{font-size:11.5pt;font-weight:600;word-break:keep-all}.qrbig small{font-size:9pt}
 .qrbox{display:flex;gap:2.5mm;align-items:center;font-size:8.5pt;line-height:1.35}.qrbox img{width:22mm;height:22mm;flex:none;image-rendering:pixelated}.qrbox b{display:block;font-size:10pt}
-.sz{display:flex;gap:1.5mm;justify-content:center;flex-wrap:wrap;font-size:9pt}.sz span{border:1px solid #000;border-radius:1.5mm;padding:.5mm 1.5mm}
+.szt{margin-top:1.5mm}.sz{display:flex;gap:1.5mm;justify-content:center;flex-wrap:wrap;font-size:9pt}.sz span{border:1px solid #000;border-radius:1.5mm;padding:.5mm 1.5mm}
 @media screen{body{margin:10px auto;box-shadow:0 0 0 1px #ddd;padding:3mm}}
 /* 같은 화면에서 열렸을 때(아이패드): 화면에만 보이는 버튼. 종이에는 안 나옴 */
 .pbar{display:flex;gap:3mm;margin-bottom:3mm}.pbar button{flex:1;min-height:64px;border:2px solid #000;border-radius:3mm;background:#fff;color:#000;font:inherit;font-size:16px;font-weight:700;padding:0 2px;word-break:keep-all}
@@ -42,8 +42,6 @@ async function saveShot(){
       map=await load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(cl)));
     }
     const qr=q('.qrbig img')?await load(q('.qrbig img').src):null;
-    const steps=[...document.querySelectorAll('.steps li')].map(li=>({arr:li.classList.contains('arr'), no:li.querySelector('i').textContent,
-      b:li.querySelector('b').textContent.trim(), sub:(li.querySelector('span')||{textContent:''}).textContent.trim()}));
     const sizes=[...document.querySelectorAll('.sz span')].map(e=>e.textContent.trim());
     const cv=document.createElement('canvas'); cv.width=W; cv.height=3000; const g=cv.getContext('2d');
     g.fillStyle='#fff'; g.fillRect(0,0,W,cv.height); g.fillStyle='#000'; g.strokeStyle='#000';
@@ -51,23 +49,13 @@ async function saveShot(){
     const ctr=(txt,font,dy)=>{ g.font=font+' '+F; g.textAlign='center'; g.fillText(txt, W/2, y, mw); y+=dy; };
     const hr=()=>{ g.save(); g.setLineDash([8,8]); g.lineWidth=2; g.beginPath(); g.moveTo(P,y-22); g.lineTo(W-P,y-22); g.stroke(); g.restore(); y+=26; };
     ctr('where:wear','700 52px',44); ctr(t('.small'),'500 26px',52); hr();
-    ctr(t('.nm'),'700 38px',42); ctr(t('.meta'),'500 28px',50); hr();
+    ctr(t('.nm'),'700 38px',42); ctr(t('.meta'),'500 28px',46); ctr(t('.szt'),'500 24px',40); ctr(sizes.join('   '),'600 30px',54); hr();
     if(q('.dest')){
       g.lineWidth=5; g.beginPath(); g.roundRect?g.roundRect(P,y-34,mw,190,18):g.rect(P,y-34,mw,190); g.stroke(); y+=4;
       ctr(t('.dest small'),'700 26px',58); ctr(t('.dest b'),'700 56px',52); ctr(t('.dest span'),'600 34px',84);
     } else { ctr(t('.lv'),'700 44px',60); }
     if(map){ g.drawImage(map,P,y-30,mw,mh); y+=mh+14; }
-    if(t('.leg')) ctr(t('.leg'),'500 26px',58);
-    g.textAlign='left';
-    steps.forEach(st=>{
-      if(st.arr){ g.lineWidth=3; g.beginPath(); g.moveTo(P,y-34); g.lineTo(W-P,y-34); g.stroke(); y+=14; g.fillRect(P,y-32,58,58); }
-      else { g.beginPath(); g.arc(P+29,y-3,29,0,7); g.fill(); }
-      g.fillStyle='#fff'; g.font='700 32px '+F; g.textAlign='center'; g.fillText(st.no,P+29,y+8); g.fillStyle='#000'; g.textAlign='left';
-      g.font='700 40px '+F; g.fillText(st.b,P+82,y+(st.sub?-2:10),mw-82);
-      if(st.sub){ g.font='500 27px '+F; g.fillText(st.sub,P+82,y+34,mw-82); }
-      y+=st.sub?92:78;
-    });
-    y+=20; hr(); ctr(t('.sz')?'사이즈별 재고 (매장/창고)':'','500 26px',44); ctr(sizes.join('   '),'600 30px',56); hr();
+    y+=30; hr(); g.textAlign='center';
     if(qr){ ctr(t('.qrbig b'),'700 44px',30); g.lineWidth=5; g.strokeRect(W/2-210,y,420,420); g.imageSmoothingEnabled=false; g.drawImage(qr,W/2-195,y+15,390,390); y+=474;
       ctr(t('.qrbig span'),'700 34px',44); ctr(t('.qrbig small'),'500 27px',30); }
     const out=document.createElement('canvas'); out.width=W; out.height=y+30; out.getContext('2d').drawImage(cv,0,0);
@@ -85,25 +73,15 @@ async function saveShot(){
 <div class="hr"></div>
 <div class="c nm">{{it.name}}</div>
 <div class="c meta">{{it.color}}{% if it.fit %} · {{it.fit}}{% endif %} · {{ "{:,}".format(it.price) }}원</div>
+<div class="c small szt">사이즈별 재고 (매장/창고)</div>
+<div class="sz">{% for s in it.sizes %}<span>{{s.size}} {{s.qty}}/{{s.wh}}</span>{% endfor %}</div>
 <div class="hr"></div>
 {% if it.place %}
 {% set LV = {'상단':'맨 위 칸','중단':'가운데 칸','하단':'맨 아래 칸'} %}{% set fxn = it.place.fixture_name.split(' ', 1)[1] if ' ' in it.place.fixture_name else it.place.fixture_name %}
 <div class="dest"><small>찾아갈 곳</small><b>{{it.place.zone}}구역 · {{fxn}}</b><span>{{it.place.fixture_id}} · {{ LV.get(it.place.level, it.place.level) }}</span></div>
 {% set mono = True %}{% include "_cxmap.html" %}
-<div class="c small leg">● 나 → 점선을 따라 ①②③에서 꺾으면 도착</div>
-{% if map.steps %}
-<ol class="steps">
-  {% for st in map.steps %}
-    {% if st.arrive %}<li class="arr"><i>■</i><div><b>도착 · {{st.turn}}에 {{fxn}}</b><span>{{it.place.fixture_id}} {{ LV.get(it.place.level, it.place.level) }}에 있어요</span></div></li>
-    {% else %}<li><i>{{ st.no }}</i><div><b>{{st.turn}} {{st.m}}m</b>{% if st.by %}<span>{{st.by}} 옆까지</span>{% endif %}</div></li>{% endif %}
-  {% endfor %}
-</ol>
-{% endif %}
 {% else %}<div class="c lv">위치 미등록 · 직원에게 문의</div>
 {% set mono = True %}{% include "_cxmap.html" %}{% endif %}
-<div class="hr"></div>
-<div class="c small">사이즈별 재고 (매장/창고)</div>
-<div class="sz">{% for s in it.sizes %}<span>{{s.size}} {{s.qty}}/{{s.wh}}</span>{% endfor %}</div>
 <div class="hr"></div>
 <div class="qrbig"><b>옷이 없으면</b><img src="{{qr}}" alt="이 옷 QR"><span>휴대폰 카메라로 이 네모를 비추세요</span><small>재고 확인 · 직원 부르기</small></div>
 </body></html>
