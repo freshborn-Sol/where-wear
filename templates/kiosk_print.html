@@ -22,12 +22,64 @@ svg{width:100%;height:auto}svg text{font-family:inherit}
 .sz{display:flex;gap:1.5mm;justify-content:center;flex-wrap:wrap;font-size:9pt}.sz span{border:1px solid #000;border-radius:1.5mm;padding:.5mm 1.5mm}
 @media screen{body{margin:10px auto;box-shadow:0 0 0 1px #ddd;padding:3mm}}
 /* 같은 화면에서 열렸을 때(아이패드): 화면에만 보이는 버튼. 종이에는 안 나옴 */
-.pbar{display:flex;gap:3mm;margin-bottom:3mm}.pbar button{flex:1;min-height:64px;border:2px solid #000;border-radius:3mm;background:#fff;color:#000;font:inherit;font-size:20px;font-weight:700}
+.pbar{display:flex;gap:3mm;margin-bottom:3mm}.pbar button{flex:1;min-height:64px;border:2px solid #000;border-radius:3mm;background:#fff;color:#000;font:inherit;font-size:16px;font-weight:700;padding:0 2px;word-break:keep-all}
 .pbar button.go{background:#000;color:#fff}
 @media print{.pbar{display:none}}
 </style></head><body onload="setTimeout(()=>window.print(),300)">
-{% if request.args.get('back') %}<div class="pbar"><button onclick="history.back()">돌아가기</button><button class="go" onclick="window.print()">인쇄하기</button></div>
-<script>setTimeout(()=>history.back(), 90000);   // 아무도 안 누르면 90초 뒤 옷 화면으로</script>{% endif %}
+{% if request.args.get('back') %}<div class="pbar"><button onclick="history.back()">돌아가기</button><button onclick="saveShot()">사진으로 저장</button><button class="go" onclick="window.print()">인쇄하기</button></div>
+<script>setTimeout(()=>history.back(), 90000);   // 아무도 안 누르면 90초 뒤 옷 화면으로
+/* 사진으로 저장: 종이 지도와 같은 내용을 사진 한 장(PNG)으로 그려서 공유 창(사진 저장 · 카카오톡)이나 내려받기로 넘긴다 */
+async function saveShot(){
+  try{
+    try{ await document.fonts.ready; }catch(e){}
+    const q=s=>document.querySelector(s), t=s=>{ const e=q(s); return e?e.textContent.trim():''; };
+    const F='"Apple SD Gothic Neo","Noto Sans KR",sans-serif', W=900, P=40, mw=W-P*2;
+    const load=src=>new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=src; });
+    const svg=q('svg.map'); let map=null, mh=0;
+    if(svg){
+      const vb=(svg.getAttribute('viewBox')||'0 0 900 760').split(/[ ,]+/).map(Number); mh=Math.round(mw*vb[3]/vb[2]);
+      const cl=svg.cloneNode(true); cl.setAttribute('xmlns','http://www.w3.org/2000/svg'); cl.setAttribute('width',mw); cl.setAttribute('height',mh);
+      map=await load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(cl)));
+    }
+    const qr=q('.qrbig img')?await load(q('.qrbig img').src):null;
+    const steps=[...document.querySelectorAll('.steps li')].map(li=>({arr:li.classList.contains('arr'), no:li.querySelector('i').textContent,
+      b:li.querySelector('b').textContent.trim(), sub:(li.querySelector('span')||{textContent:''}).textContent.trim()}));
+    const sizes=[...document.querySelectorAll('.sz span')].map(e=>e.textContent.trim());
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=3000; const g=cv.getContext('2d');
+    g.fillStyle='#fff'; g.fillRect(0,0,W,cv.height); g.fillStyle='#000'; g.strokeStyle='#000';
+    let y=70;
+    const ctr=(txt,font,dy)=>{ g.font=font+' '+F; g.textAlign='center'; g.fillText(txt, W/2, y, mw); y+=dy; };
+    const hr=()=>{ g.save(); g.setLineDash([8,8]); g.lineWidth=2; g.beginPath(); g.moveTo(P,y-22); g.lineTo(W-P,y-22); g.stroke(); g.restore(); y+=26; };
+    ctr('where:wear','700 52px',44); ctr(t('.small'),'500 26px',52); hr();
+    ctr(t('.nm'),'700 38px',42); ctr(t('.meta'),'500 28px',50); hr();
+    if(q('.dest')){
+      g.lineWidth=5; g.beginPath(); g.roundRect?g.roundRect(P,y-34,mw,190,18):g.rect(P,y-34,mw,190); g.stroke(); y+=4;
+      ctr(t('.dest small'),'700 26px',58); ctr(t('.dest b'),'700 56px',52); ctr(t('.dest span'),'600 34px',84);
+    } else { ctr(t('.lv'),'700 44px',60); }
+    if(map){ g.drawImage(map,P,y-30,mw,mh); y+=mh+14; }
+    if(t('.leg')) ctr(t('.leg'),'500 26px',58);
+    g.textAlign='left';
+    steps.forEach(st=>{
+      if(st.arr){ g.lineWidth=3; g.beginPath(); g.moveTo(P,y-34); g.lineTo(W-P,y-34); g.stroke(); y+=14; g.fillRect(P,y-32,58,58); }
+      else { g.beginPath(); g.arc(P+29,y-3,29,0,7); g.fill(); }
+      g.fillStyle='#fff'; g.font='700 32px '+F; g.textAlign='center'; g.fillText(st.no,P+29,y+8); g.fillStyle='#000'; g.textAlign='left';
+      g.font='700 40px '+F; g.fillText(st.b,P+82,y+(st.sub?-2:10),mw-82);
+      if(st.sub){ g.font='500 27px '+F; g.fillText(st.sub,P+82,y+34,mw-82); }
+      y+=st.sub?92:78;
+    });
+    y+=20; hr(); ctr(t('.sz')?'사이즈별 재고 (매장/창고)':'','500 26px',44); ctr(sizes.join('   '),'600 30px',56); hr();
+    if(qr){ ctr(t('.qrbig b'),'700 44px',30); g.lineWidth=5; g.strokeRect(W/2-210,y,420,420); g.imageSmoothingEnabled=false; g.drawImage(qr,W/2-195,y+15,390,390); y+=474;
+      ctr(t('.qrbig span'),'700 34px',44); ctr(t('.qrbig small'),'500 27px',30); }
+    const out=document.createElement('canvas'); out.width=W; out.height=y+30; out.getContext('2d').drawImage(cv,0,0);
+    const blob=await new Promise(r=>out.toBlob(r,'image/png'));
+    const f=new File([blob],'where-wear-종이지도-{{it.sku}}.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      try{ await navigator.share({files:[f], title:'where:wear 종이 지도'}); return; }catch(e){ if(e&&e.name==='AbortError') return; }
+    }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove();
+  }catch(e){ alert('사진을 만들지 못했어요'); }
+}
+</script>{% endif %}
 <div class="c logo">where<i>:</i>wear</div>
 <div class="c small">매장 안 옷 위치 안내 · {{printed}}</div>
 <div class="hr"></div>

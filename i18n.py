@@ -393,7 +393,7 @@ PHRASES.update({
     "AI 사진 검색": "AI photo search", "사진 한 장이면": "One photo is all it takes —",
     "매장에서 찾아 드려요": "we'll find it in store", "SNS에서 본 그 옷 · 캡처도 OK": "Seen it on social media? Screenshots work too",
     "세일": "Sale", "지금 매장 한눈에 보기": "The store at a glance", "크게 보기": "Bigger", "1층": "1F",
-    "구역을 눌러 보세요": "Tap a zone", "돌아가기": "Back", "인쇄하기": "Print", "여기": "Here", "매장 지도 크게 보기": "Open the big store map",
+    "구역을 눌러 보세요": "Tap a zone", "돌아가기": "Back", "인쇄하기": "Print", "사진으로 저장": "Save as photo", "사진을 만들지 못했어요": "Couldn't make the photo", "여기": "Here", "매장 지도 크게 보기": "Open the big store map",
     "처음 오셨나요? 매장 이용 가이드": "First time here? How to use this store",
     "옷 찾기부터 직원 호출까지 1분이면 끝나요": "From finding clothes to calling staff — done in a minute",
     "손님, 이 옷 어때요?": "How about these?", "전체보기": "See all", "다른 손님들은 이걸 찾아요": "What other shoppers look for",
