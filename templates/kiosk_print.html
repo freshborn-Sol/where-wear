@@ -21,7 +21,13 @@ svg{width:100%;height:auto}svg text{font-family:inherit}
 .qrbox{display:flex;gap:2.5mm;align-items:center;font-size:8.5pt;line-height:1.35}.qrbox img{width:22mm;height:22mm;flex:none;image-rendering:pixelated}.qrbox b{display:block;font-size:10pt}
 .sz{display:flex;gap:1.5mm;justify-content:center;flex-wrap:wrap;font-size:9pt}.sz span{border:1px solid #000;border-radius:1.5mm;padding:.5mm 1.5mm}
 @media screen{body{margin:10px auto;box-shadow:0 0 0 1px #ddd;padding:3mm}}
+/* 같은 화면에서 열렸을 때(아이패드): 화면에만 보이는 버튼. 종이에는 안 나옴 */
+.pbar{display:flex;gap:3mm;margin-bottom:3mm}.pbar button{flex:1;min-height:64px;border:2px solid #000;border-radius:3mm;background:#fff;color:#000;font:inherit;font-size:20px;font-weight:700}
+.pbar button.go{background:#000;color:#fff}
+@media print{.pbar{display:none}}
 </style></head><body onload="setTimeout(()=>window.print(),300)">
+{% if request.args.get('back') %}<div class="pbar"><button onclick="history.back()">돌아가기</button><button class="go" onclick="window.print()">인쇄하기</button></div>
+<script>setTimeout(()=>history.back(), 90000);   // 아무도 안 누르면 90초 뒤 옷 화면으로</script>{% endif %}
 <div class="c logo">where<i>:</i>wear</div>
 <div class="c small">매장 안 옷 위치 안내 · {{printed}}</div>
 <div class="hr"></div>

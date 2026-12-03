@@ -85,7 +85,10 @@ const $=id=>document.getElementById(id);
 function show(id){document.querySelectorAll('.kdim').forEach(d=>d.classList.remove('on')); $(id).classList.add('on');}
 function printMap(){
   show('mPrint');
-  window.open('/kiosk/print/{{it.sku}}','print','width=420,height=760');
+  // 아이패드 · 아이폰(홈 화면 앱 포함)은 새 창이 안 열려서, 같은 화면에서 종이 지도를 연다
+  const ios = navigator.standalone || /iPad|iPhone/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  const w = ios ? null : window.open('/kiosk/print/{{it.sku}}','print','width=420,height=760');
+  if(!w){ location.href='/kiosk/print/{{it.sku}}?back=1'; return; }
   setTimeout(()=>$('mPrint').classList.remove('on'), 3000);
 }
 function askWh(size){   // 창고에만 있는 사이즈: 직원이 키오스크 앞으로 가져다 줌
