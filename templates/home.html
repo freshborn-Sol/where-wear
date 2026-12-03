@@ -52,7 +52,7 @@
       <a class="mf {{ 'off' if f.id == 'STOCK' }}" href="{{ '/map?at=' ~ at ~ '&to=' ~ f.id if f.id != 'STOCK' else '#' }}" style="left:{{f.l}}%;top:{{f.t}}%;width:{{f.w}}%;height:{{f.h}}%">{{f.label}}</a>
       {% endfor %}
       {% if mm.ent %}<span class="mm-ent" style="left:{{mm.ent.l}}%;top:{{mm.ent.t}}%;width:{{mm.ent.w}}%">입구</span>{% endif %}
-      {% if mm.here %}<i class="mm-me" style="left:{{mm.here.x}}%;top:{{mm.here.y}}%"><em>여기</em></i>{% endif %}
+      {% if mm.here %}<i class="mm-me" style="left:{{mm.here.x}}%;top:{{mm.here.y}}%"><em>현 위치</em></i>{% endif %}
     </div>
     <a class="mm-btn" href="/map?at={{at}}">{{ cx.icon('map', 18) }}매장 지도 크게 보기</a>
   </section>
